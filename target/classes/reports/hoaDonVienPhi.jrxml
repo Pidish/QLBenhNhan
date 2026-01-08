@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport 
+  xmlns="http://jasperreports.sourceforge.net/jasperreports"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+  name="hoaDonVienPhi"
+  pageWidth="595" pageHeight="600" columnWidth="555"
+  leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+  uuid="4e84ef78-6a14-4f34-a65c-153920682f79">
+
+    <parameter name="MaVienPhi" class="java.lang.Integer"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT 
+          vp.MaVienPhi, 
+          vp.MaBN, 
+          bn.HoTen,
+          bn.DiaChi, 
+          bn.MaBHYT, 
+          bn.GioiTinh, 
+          bn.NgaySinh,
+          nv.NgayBatDau ,
+          vp.NgayThanhToan ,
+          GROUP_CONCAT(dv.TenDichVu SEPARATOR ', ') AS DSDichVu,
+          GROUP_CONCAT(dt.ChuanDoan SEPARATOR ', ') AS DSChuanDoan,
+          SUM(dv.DonGia) AS TongTienDV,
+          SUM(g.GiaPhong * DATEDIFF(vp.NgayThanhToan, nv.NgayBatDau)) AS TongTienGiuong,
+          (
+        SELECT SUM(cp.SoLuong * t.GiaTien)
+        FROM capphatthuoc cp
+        JOIN thuoc t ON cp.MaThuoc = t.MaThuoc
+        WHERE cp.MaBN = vp.MaBN AND cp.NgayCap <= vp.NgayThanhToan
+            ) AS TongTienThuoc,
+          vp.TongTien, 
+          vp.TrangThai
+        FROM vienphi vp
+        JOIN benhnhan bn ON vp.MaBN = bn.MaBN
+        JOIN nhapvien nv ON vp.MaBN = nv.MaBN
+        JOIN giuong g ON nv.MaGiuong = g.MaGiuong
+        JOIN dieutri dt ON nv.MaBN = dt.MaBN
+        JOIN dichvu dv ON dv.MaDichVu = dt.MaDichVu
+        WHERE vp.MaVienPhi = $P{MaVienPhi}
+        ]]>
+    </queryString>
+
+    <field name="MaVienPhi" class="java.lang.Integer"/>
+    <field name="MaBN" class="java.lang.String"/>
+    <field name="HoTen" class="java.lang.String"/>
+    <field name="DiaChi" class="java.lang.String"/>
+    <field name="MaBHYT" class="java.lang.String"/>
+    <field name="GioiTinh" class="java.lang.String"/>
+    <field name="NgaySinh" class="java.sql.Date"/>
+    <field name="NgayBatDau" class="java.sql.Date"/>
+    <field name="NgayThanhToan" class="java.sql.Date"/>
+    <field name="DSChuanDoan" class="java.lang.String"/>
+    <field name="DSDichVu" class="java.lang.String"/>
+    <field name="TongTienDV" class="java.lang.Double"/>
+    <field name="TongTienGiuong" class="java.lang.Double"/>
+    <field name="TongTienThuoc" class="java.lang.Double"/>
+    <field name="TongTien" class="java.lang.Double"/>
+    <field name="TrangThai" class="java.lang.String"/>
+
+    <title>
+        <band height="50">
+            <staticText>
+                <reportElement x="0" y="10" width="555" height="30"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="18" isBold="true"/>
+                </textElement>
+                <text><![CDATA[HÓA ĐƠN VIỆN PHÍ]]></text>
+            </staticText>
+        </band>
+    </title>
+
+    <detail>
+        <band height="200">
+            <textField><reportElement x="0" y="0" width="200" height="20"/><textFieldExpression><![CDATA["Mã viện phí: " + $F{MaVienPhi}]]></textFieldExpression></textField>
+            <textField><reportElement x="200" y="0" width="200" height="20"/><textFieldExpression><![CDATA["Chuẩn đoán: " + $F{DSChuanDoan}]]></textFieldExpression></textField>
+            <textField><reportElement x="200" y="20" width="200" height="20"/><textFieldExpression><![CDATA["Dịch Vụ Điều Trị: " + $F{DSDichVu}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="20" width="200" height="20"/><textFieldExpression><![CDATA["Mã bệnh nhân: " + $F{MaBN}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="40" width="300" height="20"/><textFieldExpression><![CDATA["Họ tên: " + $F{HoTen}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="60" width="300" height="20"/><textFieldExpression><![CDATA["Địa Chỉ: " + $F{DiaChi}]]></textFieldExpression></textField>
+            <textField><reportElement x="200" y="40" width="300" height="20"/><textFieldExpression><![CDATA["Mã BHYT: " + $F{MaBHYT}]]></textFieldExpression></textField>
+            <textField><reportElement x="200" y="60" width="200" height="20"/><textFieldExpression><![CDATA["Giới tính: " + $F{GioiTinh}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="80" width="300" height="20"/><textFieldExpression><![CDATA["Ngày sinh: " + $F{NgaySinh}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="100" width="300" height="20"/><textFieldExpression><![CDATA["Ngày nhập viện: " + $F{NgayBatDau}]]></textFieldExpression></textField>
+            <textField><reportElement x="200" y="100" width="300" height="20"/><textFieldExpression><![CDATA["Ngày thanh toán: " + $F{NgayThanhToan}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="120" width="300" height="20"/><textFieldExpression><![CDATA["Trạng thái: " + $F{TrangThai}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <summary>
+        <band height="200">
+            <staticText>
+                <reportElement x="250" y="0" width="100" height="20"/>
+                <text><![CDATA[Tổng tiền:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="350" y="0" width="150" height="20"/>
+                <textFieldExpression><![CDATA[$F{TongTien}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="250" y="20" width="100" height="20"/>
+                <text><![CDATA[Tổng tiền giường:]]></text>
+            </staticText>
+
+            <textField>
+                <reportElement x="350" y="20" width="150" height="20"/>
+                <textFieldExpression><![CDATA[$F{TongTienGiuong}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="250" y="40" width="100" height="20"/>
+                <text><![CDATA[Tổng tiền dịch vụ:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="350" y="40" width="150" height="20"/>
+                <textFieldExpression><![CDATA[$F{TongTienDV}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="250" y="60" width="100" height="20"/>
+                <text><![CDATA[Tổng tiền thuốc:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="350" y="60" width="150" height="20"/>
+                <textFieldExpression><![CDATA[$F{TongTienThuoc}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="250" y="80" width="100" height="20"/>
+                <text><![CDATA[Tiền Bảo Hiểm:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="350" y="80" width="150" height="20"/>
+                <textFieldExpression><![CDATA[
+                    ($F{MaBHYT} != null && !$F{MaBHYT}.isEmpty()) ? $F{TongTien} * 0.7 : 0
+                ]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="250" y="100" width="100" height="20"/>
+                <text><![CDATA[Tiền Phải Trả:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="350" y="100" width="150" height="20"/>
+                <textFieldExpression><![CDATA[
+                    ($F{MaBHYT} != null && !$F{MaBHYT}.isEmpty()) ? $F{TongTien} * 0.3 : $F{TongTien}
+                ]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="350" y="120" width="200" height="20"/>
+                <textElement textAlignment="Center">
+                    <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Bệnh nhân ký tên]]></text>
+            </staticText>
+
+            <!-- Ghi chú -->
+            <staticText>
+                <reportElement x="350" y="140" width="200" height="20"/>
+                <textElement textAlignment="Center" verticalAlignment="Top">
+                    <font size="10" isItalic="true"/>
+                </textElement>
+                <text><![CDATA[(Ký và ghi rõ họ tên)]]></text>
+            </staticText>
+        </band>
+    </summary>
+
+</jasperReport>
